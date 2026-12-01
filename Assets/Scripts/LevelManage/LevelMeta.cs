@@ -84,7 +84,8 @@ public class LevelMeta : Singleton<LevelMeta>
     {
         try
         {
-            Data = BinaryUtility.Load(path) as SaveData;
+            string text = PlayerPrefs.GetString(prefs_key, "");
+            Data = JsonUtility.FromJson<SaveData>(text);
             Data.EnsureLength(Levels.Levels.Length);
         }
         catch (Exception e)
@@ -95,9 +96,12 @@ public class LevelMeta : Singleton<LevelMeta>
         }
     }
 
+
+    string prefs_key = "man_data"; 
+
     public void Save()
     {
-        BinaryUtility.Save(Data, path);
+        PlayerPrefs.SetString(prefs_key, JsonUtility.ToJson(Data));
     }
 
     public void Win(float money)
