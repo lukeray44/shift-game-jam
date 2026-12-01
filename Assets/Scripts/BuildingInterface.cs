@@ -7,7 +7,7 @@ public class BuildingInterface : MonoBehaviour
 
     public BuildingData CurrentlyPlacing;
     public Building Placing;
-
+    public AudioClip DestroySFX;
     public BuildingData[] TempToolbar;
     int selectedIndex;
     Vector2Int lastDir = Vector2Int.right;
@@ -103,6 +103,7 @@ public class BuildingInterface : MonoBehaviour
         {
             Cursor.visible = true;
             cursor.gameObject.SetActive(false);
+            if (Placing != null) Placing.gameObject.SetActive(false);
             return;
         }
         if (UIManager.Hovered)
@@ -120,10 +121,24 @@ public class BuildingInterface : MonoBehaviour
 
         Vector2Int mouseTile = Manager.WorldToLocal(input);
         if (Input.GetMouseButtonUp(1)) holdingRightClick = false;
-        if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonUp(1)) heldAt = mouseTile;
+        if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)) heldAt = mouseTile;
         leftClickHeld = Input.GetMouseButton(0);
-        if (holdingRightClick) mouseTile.y = heldAt.y;
-        if (CurrentlyPlacing != null && CurrentlyPlacing.DragPlace && leftClickHeld) mouseTile.y = heldAt.y;
+        if (holdingRightClick)
+        {
+            mouseTile.y = heldAt.y;
+        }
+        if (CurrentlyPlacing != null && CurrentlyPlacing.DragPlace && leftClickHeld)
+        {
+            mouseTile.y = heldAt.y;
+            if (!Placing.CanPlaceHere(mouseTile))
+            {
+                if (Placing.CanPlaceHere(mouseTile + Vector2Int.up)) mouseTile.y += 1;
+                else if (Placing.CanPlaceHere(mouseTile + Vector2Int.down)) mouseTile.y -= 1;
+
+                heldAt = mouseTile;
+            }
+            
+        }
 
         bool tileChanged = lastPos != mouseTile || dirty;
 
@@ -150,6 +165,7 @@ public class BuildingInterface : MonoBehaviour
                 OnDestroy?.Invoke(selected);
                 Manager.DeleteBuilding(selected);
                 setDirty();
+                Sound.Play(DestroySFX);
                 return;
             }
 
@@ -188,6 +204,7 @@ public class BuildingInterface : MonoBehaviour
 
             if (valid && (Input.GetMouseButtonDown(0) || (Input.GetMouseButton(0) && CurrentlyPlacing.DragPlace)))
             {
+                Sound.Play(CurrentlyPlacing.Placed.Choose(), CurrentlyPlacing.SFXVolume);
                 OnPlace?.Invoke(CurrentlyPlacing);
                 Manager.AddBuilding(Placing);
                 CurrentlyPlacing = null;

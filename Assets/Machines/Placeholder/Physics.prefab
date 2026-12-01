@@ -48,8 +48,11 @@ MonoBehaviour:
   IsRoot: 0
   IsLoopRoot: 0
   Added: 0
-  SimulationPriority: 0
+  SimulationPriority: 500
   NoInputs: 0
+  sr: {fileID: 0}
+  Normal: {fileID: 0}
+  Active: {fileID: 0}
   InputMachines:
   - {fileID: 5873171911320457877}
   OutputMachines: []
@@ -135,6 +138,9 @@ MonoBehaviour:
   Added: 0
   SimulationPriority: 0
   NoInputs: 0
+  sr: {fileID: 0}
+  Normal: {fileID: 0}
+  Active: {fileID: 0}
   InputMachines: []
   OutputMachines: []
   Inventory: []

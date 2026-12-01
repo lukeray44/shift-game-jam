@@ -84,7 +84,7 @@ public class TitleScreen : MonoBehaviour
             {
                 LevelMeta.main.DeleteData();
                 ResetData.Text.text = "Deleted!";
-                
+                LevelMeta.main.Cur = -1;
                 deleted = true;
             } else
             {

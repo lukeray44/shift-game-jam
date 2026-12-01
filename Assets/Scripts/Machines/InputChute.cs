@@ -1,23 +1,33 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class InputChute : Machine
 {
     public int SpawnPeriod;
     public ItemByRows ToSpawn;
-    
+
 
     public Transform dropFrom;
 
     int timer;
 
+    public Bulger Bulge;
+
     public override void Initialise()
     {
         base.Initialise();
         InitialiseInventory(SpawnPeriod);
+
+        Item i = ItemManager.main.CreateByRows(ToSpawn);
+        i.transform.parent = transform;
+        i.name = "Preview";
+        i.transform.position = dropFrom.transform.position + Vector3.up * 2;
+        i.GetComponent<SortingGroup>().sortingOrder = 10;
+        Bulge.ApplyMaterial(i);
     }
     protected override void OnInitialiseOutputs()
     {
-        SimulationManager.CreatePhysicsAndAdd(this, dropFrom.position, Vector2.zero);
+        SimulationManager.CreatePhysicsAndAdd(this, dropPos, Vector2.zero);
     }
 
     public override void OnAddToSimulation()
@@ -28,7 +38,11 @@ public class InputChute : Machine
 
     public override void OnBuildingAdded(Building b)
     {
-         
+
+    }
+    public override void VisualiseIfOutput(Building b)
+    {
+        (MainOutput as PhysicsMachine).VisualiseIfOutputAsChild(b);
     }
     protected override void Tick()
     {
@@ -49,9 +63,10 @@ public class InputChute : Machine
             if (!RecieveItem(i, Vector3.zero))
             {
                 Destroy(i.gameObject);
-            } else 
+            }
+            else
             {
-                 timer = 0;
+                timer = 0;
             }
 
         }
@@ -60,14 +75,21 @@ public class InputChute : Machine
     {
         return TrySetItemInInventory(0, i);
     }
-
+    public override bool CanRecieveFromPosition(Vector3 direction, Vector3 pos)
+    {
+        return false;
+    }
+    Vector3 dropPos => dropFrom.position + Vector3.left * 0.0f;
     public override void Animate(float percentage)
     {
         AnimateEachItem(percentage, (ind, t, i) =>
         {
-             i.transform.position = Vector3.Lerp(dropFrom.position + Vector3.up, dropFrom.position, Mathf.Sqrt(t));
+            i.transform.position = Vector3.Lerp(dropPos + Vector3.up * 4, dropPos, Mathf.Sqrt(t));
         });
+
+        float timeTilNextSpawn = Mathf.Repeat((percentage + timer - 0.3f) / (SpawnPeriod), 1);
+        Bulge.SetCompletion(timeTilNextSpawn);
     }
 
-    
+
 }

@@ -12,8 +12,45 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a7c2d48558c914459a597bff351e583, type: 3}
   m_Name: level4
   m_EditorClassIdentifier: 
-  LevelName: Tutorial
-  Money: 200
-  ThreeStarsMoney: 80
-  OneStarsMoney: 20
-  LevelScreenshot: {fileID: 2800000, guid: d01be837b790d1846985c31b3b02685d, type: 3}
+  LevelName: Checkerboard
+  SceneName: Level 3
+  Money: 800
+  ThreeStarsMoney: 350
+  OneStarsMoney: 50
+  Target:
+    Rows:
+    - IDs:
+      - Item:
+          ID: 0
+          sprite: {fileID: 21300000, guid: 744f7edecc207334781e4753f972a1ed, type: 3}
+          face: {fileID: 21300000, guid: 04603ee97e7c2ca4cb6e1c5123ecff67, type: 3}
+          symmetry: 1
+        ID: 0
+        Rotation: 0
+        ShowFace: 1
+      - Item:
+          ID: 1
+          sprite: {fileID: 21300000, guid: 955edab8026a7e44d9cccbb8df9b0035, type: 3}
+          face: {fileID: 21300000, guid: 166c9be9362c44141b6757466875911a, type: 3}
+          symmetry: 1
+        ID: 1
+        Rotation: 0
+        ShowFace: 1
+    - IDs:
+      - Item:
+          ID: 1
+          sprite: {fileID: 21300000, guid: 955edab8026a7e44d9cccbb8df9b0035, type: 3}
+          face: {fileID: 21300000, guid: 166c9be9362c44141b6757466875911a, type: 3}
+          symmetry: 1
+        ID: 1
+        Rotation: 0
+        ShowFace: 0
+      - Item:
+          ID: 0
+          sprite: {fileID: 21300000, guid: 744f7edecc207334781e4753f972a1ed, type: 3}
+          face: {fileID: 21300000, guid: 04603ee97e7c2ca4cb6e1c5123ecff67, type: 3}
+          symmetry: 1
+        ID: 0
+        Rotation: 0
+        ShowFace: 0
+  LevelScreenshot: {fileID: 2800000, guid: bf2c4ad8346506845b74423f5efb13cb, type: 3}

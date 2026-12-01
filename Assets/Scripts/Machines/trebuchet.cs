@@ -1,4 +1,4 @@
-using UnityEditorInternal.Profiling.Memory.Experimental;
+
 using UnityEngine;
 
 public class Trebuchet : Conveyor
@@ -18,15 +18,23 @@ public class Trebuchet : Conveyor
         return base.TrySetItemInInventory(0, i);
     }
 
-    public override void VisualiseIfOutput(Building b)
+    public override void OnBuildingAdded(Building b)
     {
         
+    }
+
+    public override void VisualiseIfOutput(Building b)
+    {
+        (MainOutput as PhysicsMachine).VisualiseIfOutputAsChild(b);
     }
     public override bool CanRecieveInDirection(Vector3 direction)
     {
         return true;
+    } 
+    public override bool CanRecieveFromPosition(Vector3 direction, Vector3 pos)
+    {
+        return true;
     }
-
     protected override void Tick()
     {
         if (!IsEmptyInInventory(0)) Activate();
@@ -60,9 +68,5 @@ public class Trebuchet : Conveyor
         ActivateAnim(percentage);
     }
 
-    public override Vector3 GetItemTarget(Vector3 direction)
-    {
-        if (direction == Vector3.down) return Vector3.Lerp(GetItemTarget(Vector3.right), GetItemTarget(Vector3.left), 0.5f);
-        return base.GetItemTarget(direction);
-    }
+    
 }

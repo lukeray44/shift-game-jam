@@ -54,10 +54,10 @@ public class BuildingManager : MonoBehaviour
     }
     
 
-    bool BuildingsOverlap(Building b1, Building b2)
+    bool BuildingsOverlap(Building b1, Building b2, Vector2Int b1OverridePos)
     {
-        Vector2Int min1 = b1.GridPos;
-        Vector2Int max1 = b1.GridPos + b1.GridSize;
+        Vector2Int min1 = b1OverridePos;
+        Vector2Int max1 = b1OverridePos + b1.GridSize;
 
         Vector2Int min2 = b2.GridPos;
         Vector2Int max2 = b2.GridPos + b2.GridSize;
@@ -70,13 +70,13 @@ public class BuildingManager : MonoBehaviour
 
         return false;
     }
-    public Building FindOverlappingBuilding(Building b)
+    public Building FindOverlappingBuilding(Building b, Vector2Int pos)
     {
         foreach (Building b2 in AllBuildings)
         {
             if (b == b2) continue;
 
-            if (BuildingsOverlap(b2, b)) return b2;
+            if (BuildingsOverlap(b, b2, pos)) return b2;
         }
         return null;
     }
@@ -321,6 +321,13 @@ public class BuildingManager : MonoBehaviour
         Vector3 size = Editor.Grid.cellSize;
 
         Gizmos.DrawWireCube(wpos, size);
+    }
+    public static void CellGizmoGlobal(Vector2Int pos)
+    {
+        Vector3 wpos = Editor.LocalToWorld(pos);
+        Vector3 size = Editor.Grid.cellSize;
+
+        globalGizmos.DrawPoint(wpos);
     }
     public static void CellAreaGizmo(Vector2Int pos, Vector2Int size)
     {

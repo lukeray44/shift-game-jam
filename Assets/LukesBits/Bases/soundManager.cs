@@ -136,10 +136,11 @@ public class soundManager : MonoBehaviour
         if (nextScheduledAt > AudioSettings.dspTime) // clip is in future
         {
             main.clip = layer;
+            main.PlayScheduled(nextScheduledAt);
             return;
         }
 
-        mainOverlayer = gameObject.AddComponent<AudioSource>();
+        if (mainOverlayer == null) mainOverlayer = gameObject.AddComponent<AudioSource>();
         mainOverlayer.outputAudioMixerGroup = music;
         mainOverlayer.clip = layer;
         currentSongName = layer.name;
@@ -361,6 +362,7 @@ public static class Sound
     public static void setMainVolume(float volume)
     {
         sound.main.volume = volume;
+        if (sound.mainOverlayer != null) sound.mainOverlayer.volume = volume;
     }
     public static Dictionary<string, AudioClip> record = new Dictionary<string, AudioClip>();
     public static soundManager sound;

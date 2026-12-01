@@ -71,16 +71,21 @@ MonoBehaviour:
   IsRoot: 0
   IsLoopRoot: 0
   Added: 0
+  InActive: 0
   SimulationPriority: 0
   NoInputs: 0
   sr: {fileID: 8131145046782421124}
   Normal: {fileID: 6512078919482208881, guid: 5ff34588c9659b746874f8829ae28c65, type: 3}
   Active: {fileID: -1430235764221447371, guid: 908f07019ca23f546b7546f5286b202f, type: 3}
+  ActivatedThisTick: 0
+  Activated: {fileID: 8300000, guid: b235994d031bc2f47a92b6f64027e118, type: 3}
   InputMachines: []
   OutputMachines: []
   Inventory: []
   ItemCount: 0
   Debug_StartWith: []
+  Margin: 0
+  Length: 1
   targetPos: {fileID: 8227052399487610094}
 --- !u!1 &5036114966836952210
 GameObject:

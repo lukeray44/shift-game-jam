@@ -13,6 +13,16 @@ public class ItemManager : MonoBehaviour
 
     public ItemList Index;
 
+    public AudioClip Bounce;
+
+    int lastBounceFrame;
+    public void BounceSFX()
+    {
+        if (lastBounceFrame == Time.frameCount) return;
+        lastBounceFrame = Time.frameCount;
+        Sound.PlayWithDefaultVariation(Bounce, 0.6f);
+    }
+
     public ItemType Get(int ID)
     {
         return Index.Types[ID];
@@ -56,22 +66,22 @@ public class ItemManager : MonoBehaviour
         return keep;
     }
 
-    public Item CreateByRows(params int[][] IDs)
-    {
-        ItemType[][] IDList = new ItemType[IDs.Length][];
-        for (int i = 0; i < IDList.Length; i++)
-        {
-            IDList[i] = new ItemType[IDs[i].Length];
+    // public Item CreateByRows(params int[][] IDs)
+    // {
+    //     ItemType[][] IDList = new ItemType[IDs.Length][];
+    //     for (int i = 0; i < IDList.Length; i++)
+    //     {
+    //         IDList[i] = new ItemType[IDs[i].Length];
 
-            for (int y = 0; y < IDList[i].Length; y++)
-            {
-                IDList[i][y] = Get(IDs[i][y]);
-            }
-        }
+    //         for (int y = 0; y < IDList[i].Length; y++)
+    //         {
+    //             IDList[i][y] = Get(IDs[i][y]);
+    //         }
+    //     }
 
-        return CreateByRows(IDList);
-    } 
-    public Item CreateByRows(params ItemType[][] IDs)
+    //     return CreateByRows(IDList);
+    // } 
+    public Item CreateByRows(params ItemCreationData[][] IDs)
     {
         ItemComposite composite = ItemComposite.CreateByRows(IDs);
         return Create(composite);
@@ -88,17 +98,21 @@ public class ItemManager : MonoBehaviour
         return ItemComposite.CreateByRows(GetStructure(items));
     }
 
-    public ItemType[][] GetStructure(ItemByRows items)
+    public ItemCreationData[][] GetStructure(ItemByRows items)
     {
-         ItemType[][] IDList = new ItemType[items.Rows.Length][];
+         ItemCreationData[][] IDList = new ItemCreationData[items.Rows.Length][];
 
         for (int i = 0; i < IDList.Length; i++)
         {
-            IDList[i] = new ItemType[items.Rows[i].IDs.Length];
+            IDList[i] = new ItemCreationData[items.Rows[i].IDs.Length];
 
             for (int y = 0; y < IDList[i].Length; y++)
             {
-                IDList[i][y] = Get(items.Rows[i].IDs[y]);
+                var data = items.Rows[i].IDs[y];
+
+                data.Item = Get(data.ID);
+
+                IDList[i][y] = data;
             }
         }
         return IDList;
@@ -111,19 +125,20 @@ public class ItemByRows
 {
     public ItemRow[] Rows;
 
-    public ItemByRows(params int[][] ids)
-    {
-        Rows = new ItemRow[ids.Length];
-
-        for (int i = 0; i < ids.Length; i++)
-        {
-            Rows[i] = new ItemRow(){IDs = ids[i]};
-        }
-    }
 }
 
 [System.Serializable]
 public class ItemRow
 {
-    public int[] IDs;
+    public ItemCreationData[] IDs;
+}
+
+
+[System.Serializable]
+public class ItemCreationData
+{
+    public ItemType Item;
+    public int ID;
+    public int Rotation;
+    public bool ShowFace;
 }

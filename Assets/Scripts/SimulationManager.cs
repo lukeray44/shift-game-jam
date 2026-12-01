@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -26,6 +27,7 @@ public class SimulationManager : MonoBehaviour
         main = this;
         BuildingManager.main.OnBuildingAdd += _buildingAdded;
         BuildingManager.main.OnBuildingRemove += RemoveBuilding;
+        ActivatedThisTick = new HashSet<AudioClip>();
     }
 
     private void _buildingAdded(Building building)
@@ -39,24 +41,25 @@ public class SimulationManager : MonoBehaviour
     bool isTick;
     public void Tick()
     {
+        ActivatedThisTick.Clear();
         isTick = true;
         TickIndex++;
 
         foreach (Machine m in LoopRoots)
         {
-            if (m == null) continue;
+            if (m == null || m.InActive) continue;
             m.TryTickRecursive();
         }
 
         foreach (Machine m in Roots)
         {
-            if (m == null) continue;
+            if (m == null || m.InActive) continue;
             m.TryTickRecursive();
         }
 
         foreach (Machine m in LoopRoots)
         {
-            if (m == null) continue;
+            if (m == null || m.InActive) continue;
             m.TickSelf();
         }
         isTick = false;
@@ -80,6 +83,7 @@ public class SimulationManager : MonoBehaviour
     {
 
         Roots.Add(m);
+        Roots = Roots.OrderByDescending(a => a.SimulationPriority).ToList();
         m.IsRoot = true;
     }
     public void RemoveRoot(Machine m)
@@ -116,6 +120,7 @@ public class SimulationManager : MonoBehaviour
     }
     public void RemoveMachine(Machine m)
     {
+        if (m == null) return;
 
         if (isTick)
         {
@@ -153,8 +158,20 @@ public class SimulationManager : MonoBehaviour
 
     }
 
+    public HashSet<AudioClip> ActivatedThisTick;
+
+    public void ActivateSFX(AudioClip a)
+    {
+        if (!ActivatedThisTick.Contains(a))
+        {
+            Sound.PlayWithDefaultVariation(a, 0.6f);
+            ActivatedThisTick.Add(a);
+        }
+    }
+
     public void CheckForLoop(Machine m)
     {
+        if (m is BouncerMachine) return;
         if (m is loopBuffer) return;
         if (m.CheckForLoop(m, new HashSet<Machine>(), out Machine previous))
         {
@@ -214,7 +231,7 @@ public class SimulationManager : MonoBehaviour
 
     }
     
-    public static Machine CreatePhysics(Machine cause, Vector3 pos, Vector3 velocity)
+    public static PhysicsMachine CreatePhysics(Machine cause, Vector3 pos, Vector3 velocity)
     {
         PhysicsMachine physics = cause.MainOutput as PhysicsMachine;
         Building build = cause.Building;

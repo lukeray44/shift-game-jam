@@ -8,6 +8,8 @@ public class PauseMenu : MonoBehaviour
 
     public LevelManager Level;
 
+    public AudioClip Appear, Disappear;
+
     void Start()
     {
         Resume.Clicked += () => SetPaused(false);
@@ -22,21 +24,30 @@ public class PauseMenu : MonoBehaviour
         Level.HideHUD += () =>
         {
             if (isPaused) SetPaused(false);
-          cantPause = true;  
+            cantPause = true;
         };
+
+        if (Application.platform == RuntimePlatform.WebGLPlayer) PauseKey = KeyCode.Tab;
     }
 
     bool cantPause = false;
 
     bool isPaused;
 
+    KeyCode PauseKey = KeyCode.Escape;
+
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape)) SetPaused(!isPaused);
+        if (Input.GetKeyDown(PauseKey)) SetPaused(!isPaused);
     }
     void OnDestroy()
     {
-        if (isPaused) Time.timeScale = 1;
+        if (isPaused)
+        {
+            Sound.setMainVolume(1);
+            Sound.sound.enabled = true;
+            Time.timeScale = 1;
+        }
     }
     public void SetPaused(bool paused)
     {
@@ -48,6 +59,9 @@ public class PauseMenu : MonoBehaviour
 
             if (paused)
             {
+                Sound.setMainVolume(0.4f);
+                Sound.Play(Appear);
+                Sound.sound.enabled = false;
                 Panel.gameObject.SetActive(true);
                 Time.timeScale = 0;
                 Panel.alpha = 0.5f;
@@ -61,6 +75,9 @@ public class PauseMenu : MonoBehaviour
             }
             else
             {
+                Sound.setMainVolume(1f);
+                Sound.Play(Disappear);
+                Sound.sound.enabled = true;
                 Resume.Active = Restart.Active = Skip.Active = Exit.Active = false;
                 Time.timeScale = 1;
                 Panel.LeanAlpha(0, 0.08f).setEaseOutCubic().setIgnoreTimeScale(true);

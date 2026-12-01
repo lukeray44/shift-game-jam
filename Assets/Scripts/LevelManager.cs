@@ -10,6 +10,7 @@ public class LevelManager : Singleton<LevelManager>
     public InputChute[] Inputs;
     public OutputChute Output;
 
+    [HideInInspector]
     public ItemByRows Target;
     public int Quota = 20;
 
@@ -17,6 +18,8 @@ public class LevelManager : Singleton<LevelManager>
 
     int current = 0;
     public ItemComposite target;
+
+    public ItemComposite[] rotations;
     public BuildingInterface Building;
 
     public Action HideHUD;
@@ -25,14 +28,26 @@ public class LevelManager : Singleton<LevelManager>
     public MusicPlayer Player;
     public LevelSuccess WinScreen;
 
-    void Awake()
-    {
-        base.Awake();
-        target = ItemManager.main.GetStateStructure(Target);
-
-    }
     void Start()
     {
+        Target = LevelMeta.main.CurData.Target;
+        target = ItemManager.main.GetStateStructure(Target);
+
+        rotations = new ItemComposite[4];
+
+        rotations[0] = target;
+        
+        ItemComposite getRot(int rot)
+        {
+            ItemComposite i = ItemManager.main.GetStateStructure(Target);
+            i.Rotate(rot);
+            return i;
+        }
+
+        rotations[1] = getRot(1);
+        rotations[2] = getRot(2);
+        rotations[3] = getRot(3);
+
         Output.OnItemEntered += ItemGot;
         Output.ShowPreview(target);
 
@@ -67,10 +82,22 @@ public class LevelManager : Singleton<LevelManager>
 
     private void ItemGot(Item item)
     {
-        if (item != null && item.state == target)
+        bool matches()
+        {
+            int r = 0;
+            foreach (ItemComposite c in rotations)
+            {
+                
+                r++;
+                if (c == item.state) return true;
+            }
+            return false;
+        }
+        
+        if (item != null && matches())
         {
             current++;
-
+            Output.Success();
             if (current == 3)
             {
                 SetSpeedUp();
@@ -83,8 +110,9 @@ public class LevelManager : Singleton<LevelManager>
         }
         else
         {
+           if (item != null) Output.Failed();
+            if (current != 0) CancelSpeedUp();
             current = 0;
-            CancelSpeedUp();
         }
         OnQuotaChange?.Invoke(Quota - current);
     }

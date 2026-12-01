@@ -26,7 +26,7 @@ public class UIPanel : coroutineAnimator
 
         if (inRect)
         {
-            SetHovered(true);
+            if (!IsAnimating) SetHovered(true);
         }
         else
         {

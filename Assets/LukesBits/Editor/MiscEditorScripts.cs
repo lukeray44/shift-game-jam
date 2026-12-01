@@ -41,6 +41,15 @@ public class MiscEditorScripts : ScriptableObject
             }
         }
     }
+
+    [MenuItem("Tools/Make Background #^B")]
+    public static void SetToBackground()
+    {
+        foreach (GameObject obj in Selection.gameObjects) 
+        {
+            obj.GetComponent<SpriteRenderer>().sortingLayerID = SortingLayer.NameToID("Background");
+        }
+    }
     public static ScriptableObject CreateInstancePublic(string name, string path, string pathExtra = "")
     {
         UnityEngine.Object obj = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(path);

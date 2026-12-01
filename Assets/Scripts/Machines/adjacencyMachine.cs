@@ -2,12 +2,7 @@ using UnityEngine;
 
 public abstract class adjacencyMachine : Machine
 {
-    Vector3 size;
-    void Start()
-    {
-        if (sr != null)
-            size = sr.transform.localScale;
-    }
+    public float Margin = 0;
     public override Vector3 GetItemTarget(Vector3 direction)
     {
 
@@ -19,25 +14,10 @@ public abstract class adjacencyMachine : Machine
         if (direction.x == -Building.DirectionX) sign *= -1;
 
 
-        return centre + transform.right * sign * -0.5f * Building.GridSize.x;
+        return centre + transform.right * sign * (-0.5f * Building.GridSize.x - Margin);
     }
 
-    public void ActivateAnim(float percentage)
-    {
-        if (sr != null && Active != null && Normal != null)
-        {
-            if (ActivatedThisTick)
-            {
-                sr.sprite = Active;
-
-                sr.transform.localScale = Vector3.Lerp(new Vector3(size.x * 0.8f, size.y * 1.5f), size, LeanTween.easeOutExpo(0, 1, percentage));
-            }
-            else
-            {
-                sr.sprite = Normal;
-            }
-        }
-    }
+    
     public override void Animate(float percentage)
     {
         ActivateAnim(percentage);
@@ -107,7 +87,8 @@ public abstract class adjacencyMachine : Machine
         base.OnBuildingAdded(b);
 
 
-        if ((MainOutput == null || MainOutput.Building == null) && b.GridPos == OutputTile())
+        if ((MainOutput == null || MainOutput.Building == null) && 
+        (b.ContainsTile(OutputTile()) || (getSecondTarget(out Vector2Int out2) && b.ContainsTile(out2))))
         {
             if (MainOutput.Building == null)
             {
@@ -119,23 +100,47 @@ public abstract class adjacencyMachine : Machine
 
     public override void Visualise(Machine previous, bool foundFuture = false)
     {
+        
         if (MainOutput == null)
         {
+            
             if (BuildingManager.main.TryGetBuildingAtPos(OutputTile(), out Building b))
             {
+                b.MainSimulator.Visualise(this, false);
                 base.Visualise(previous, true);
                 return;
             }
         }
         base.Visualise(previous, foundFuture);
     }
-
+    bool getSecondTarget(out Vector2Int v)
+    {
+        Vector2Int output = OutputTile();
+        if (output.y != Building.GridPos.y)
+        {
+            v = output;
+            v.y = Building.GridPos.y;
+            return true;
+        }
+        v = output;
+        return false;
+    }
     public override void VisualiseIfOutput(Building b)
     {
-        if (b.GridPos == OutputTile())
+        if (b.ContainsTile(OutputTile()) || (getSecondTarget(out Vector2Int out2) && b.ContainsTile(out2)))
         {
             VisualiseSelf(true);
+            b.MainSimulator.PreviousMachineVisualisedThis(this);
+        } else
+        {
+             OnVisualiseIfNoInput(b);
         }
+    }
+    
+    
+    public virtual void OnVisualiseIfNoInput(Building b)
+    {
+        
     }
 
     public override void VisualiseSelf(bool foundOutput = false)

@@ -13,8 +13,15 @@ MonoBehaviour:
   m_Name: Launcher
   m_EditorClassIdentifier: 
   DisplayName: Launcher
-  Tooltip: Launch items through the air
-  Cost: 50
+  Tooltip: Launch men through the air
+  Cost: 75
   Prefab: {fileID: 378092679660760650, guid: 2888b3504253ca54d8b2da6961d72e18, type: 3}
+  AccentColor: {r: 0.5754717, g: 0.5754717, b: 0.5754717, a: 1}
+  Placed:
+  - {fileID: 8300000, guid: 34ea9bb98a5edf84297dba5c28734a21, type: 3}
+  - {fileID: 8300000, guid: b244067d5b8f0e94eb2694047427aab2, type: 3}
+  - {fileID: 8300000, guid: 44d737bd52a951f4985994bb818c4f53, type: 3}
+  - {fileID: 8300000, guid: 9e8731d06463acf47b862466ccaf48cc, type: 3}
+  SFXVolume: 1
   Icon: {fileID: 2130535880278150251, guid: 7cc0adddc16abfb4abdf2d39f9807028, type: 3}
   DragPlace: 0

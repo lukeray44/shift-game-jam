@@ -13,8 +13,17 @@ MonoBehaviour:
   m_Name: Bouncer
   m_EditorClassIdentifier: 
   DisplayName: Bouncer
-  Tooltip: Bounces items in the direction of facing
+  Tooltip: Bounces men where this is rotated. Can be rotated in 4 ways
   Cost: 25
   Prefab: {fileID: 6598331250279505926, guid: 1261120e7e3a96d42893efd51ade495c, type: 3}
+  AccentColor: {r: 0.24350302, g: 0.369429, b: 0.9056604, a: 1}
+  Placed:
+  - {fileID: 8300000, guid: 0f4c257735b9c3f49bc565c8aa3f8659, type: 3}
+  - {fileID: 8300000, guid: 622db5aa0f8d4254caf365c2f39ee589, type: 3}
+  - {fileID: 8300000, guid: 0bfe28e9cee70164991c584fdce5d92e, type: 3}
+  - {fileID: 8300000, guid: 5a51f7399a7128d40994098dbaa434c8, type: 3}
+  - {fileID: 8300000, guid: 2e7a260cd26d4d04cb6a1742e21cfc67, type: 3}
+  - {fileID: 8300000, guid: b8799c80acfcf204ebcb9745362f140e, type: 3}
+  SFXVolume: 3
   Icon: {fileID: -1863859237976802683, guid: 7cc0adddc16abfb4abdf2d39f9807028, type: 3}
   DragPlace: 0

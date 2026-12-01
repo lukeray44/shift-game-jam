@@ -5,11 +5,16 @@ public class Arrow : MonoBehaviour
 {
     public LineRenderer Line;
 
-
+    public Arrow Match;
     [Button]
     void setRadius(float radius)
     {
         Radius = radius;
+    }
+    [Button]
+    public void SetColor(Color c)
+    {
+        Line.startColor = Line.endColor = Back.color = Front.color = c;
     }
     public float Radius
     {
@@ -29,6 +34,7 @@ public class Arrow : MonoBehaviour
 
     public void SetPositions(params Vector3[] positions)
     {
+        if (Match != null) Match.SetPositions(positions);
         Line.positionCount = positions.Length;
         Line.SetPositions(positions);
         Back.transform.position = positions[0];

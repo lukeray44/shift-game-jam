@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a7c2d48558c914459a597bff351e583, type: 3}
+  m_Name: level6
+  m_EditorClassIdentifier: 
+  LevelName: Rocket Man
+  SceneName: Level 5
+  Money: 200
+  ThreeStarsMoney: 80
+  OneStarsMoney: 20
+  Target:
+    Rows:
+    - IDs:
+      - Item:
+          ID: 2
+          sprite: {fileID: 21300000, guid: 0155343636c3ca94ca095bbdd387a81b, type: 3}
+          face: {fileID: 21300000, guid: 6442d4ee7c928dd49905d3d6f02abd03, type: 3}
+          symmetry: 4
+        ID: 2
+        Rotation: 0
+        ShowFace: 0
+    - IDs:
+      - Item:
+          ID: 1
+          sprite: {fileID: 21300000, guid: 955edab8026a7e44d9cccbb8df9b0035, type: 3}
+          face: {fileID: 21300000, guid: 166c9be9362c44141b6757466875911a, type: 3}
+          symmetry: 1
+        ID: 1
+        Rotation: 0
+        ShowFace: 1
+      - Item:
+          ID: 1
+          sprite: {fileID: 21300000, guid: 955edab8026a7e44d9cccbb8df9b0035, type: 3}
+          face: {fileID: 21300000, guid: 166c9be9362c44141b6757466875911a, type: 3}
+          symmetry: 1
+        ID: 1
+        Rotation: 0
+        ShowFace: 1
+    - IDs:
+      - Item:
+          ID: 2
+          sprite: {fileID: 21300000, guid: 0155343636c3ca94ca095bbdd387a81b, type: 3}
+          face: {fileID: 21300000, guid: 6442d4ee7c928dd49905d3d6f02abd03, type: 3}
+          symmetry: 4
+        ID: 2
+        Rotation: 2
+        ShowFace: 0
+      - Item:
+          ID: 2
+          sprite: {fileID: 21300000, guid: 0155343636c3ca94ca095bbdd387a81b, type: 3}
+          face: {fileID: 21300000, guid: 6442d4ee7c928dd49905d3d6f02abd03, type: 3}
+          symmetry: 4
+        ID: 2
+        Rotation: 2
+        ShowFace: 0
+  LevelScreenshot: {fileID: 2800000, guid: 43f7021a5fc38984399c2fb4e0d469c7, type: 3}

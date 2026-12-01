@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class CursorButtonGroup : UIPanel
 {
+    public AudioClip SFXIn, SFXOut;
     public UIButton[] Children;
 
     [OnInspectorInit]
@@ -67,6 +68,8 @@ public class CursorButtonGroup : UIPanel
         });
 
         alpha.LeanAlpha(1, 0.14f).setEaseOutExpo();
+
+        //Sound.Play(SFXIn);
     }
 
     public void Hide(float dir = 1)
@@ -85,5 +88,6 @@ public class CursorButtonGroup : UIPanel
         });
 
         alpha.LeanAlpha(0, 0.14f).setEaseOutExpo();
+        //Sound.Play(SFXOut);
     }
 }

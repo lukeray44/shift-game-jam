@@ -8,6 +8,8 @@ public class CutoutTransition : Singleton<CutoutTransition>
 
     public AnimationCurve Appear, Disappear;
 
+    public AudioClip SFXIn, SFXOut;
+
     void Awake()
     {
         base.Awake();
@@ -21,6 +23,7 @@ public class CutoutTransition : Singleton<CutoutTransition>
         Cutout.material.SetVector("_WorldPos", pos);
         
         float dist = getDistToCameraCorner(pos) * distMulti;
+        Sound.Play(SFXIn);
         return TimeKeeperReal.AddFuncTimer(time, t =>
         {
             Cutout.material.SetFloat("_Dist", Mathf.Lerp(0, dist, Appear.Evaluate(t)));
@@ -63,6 +66,7 @@ public class CutoutTransition : Singleton<CutoutTransition>
     }
     public RealTimer TransitionOut(Vector3 pos, float time = 2)
     {
+        Sound.Play(SFXOut);
         Fade.gameObject.SetActive(false);
         Cutout.gameObject.SetActive(true);
         Cutout.material.SetVector("_WorldPos", pos);
@@ -71,6 +75,12 @@ public class CutoutTransition : Singleton<CutoutTransition>
         return TimeKeeperReal.AddFuncTimer(time, t =>
         {
             Cutout.material.SetFloat("_Dist", Mathf.Lerp(dist, 0, Disappear.Evaluate(t)));
+
+            if (t == 1)
+            {
+                Fade.gameObject.SetActive(true);
+                Fade.alpha = 1;
+            }
         });
     }
 }

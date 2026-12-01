@@ -7,7 +7,7 @@ public class RampBuilding : SimpleTileBuilding
         bool tile = base.CanPlaceHere(pos);
         if (tile) return true;
 
-        if (BuildingManager.main.IsRamp(pos, out Vector3 normal))
+        if (BuildingManager.main.IsRamp(pos, out Vector3 normal) && BuildingManager.main.FindOverlappingBuilding(this, pos) == null)
         {
             return normal.y > 0;
         }
@@ -58,7 +58,7 @@ public class RampBuilding : SimpleTileBuilding
             {
                 Vector2Int dir = new Vector2Int(1, -(int)normal.x) * DirectionX;
                 SetRotation(dir);
-                transform.position +=  normal * 0.4f;
+                transform.position +=  normal * 0.3f;
             }
         } else
         {
@@ -67,4 +67,5 @@ public class RampBuilding : SimpleTileBuilding
        
     }
 
+    
 }

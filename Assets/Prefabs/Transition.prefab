@@ -357,6 +357,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  SFXIn: {fileID: 8300000, guid: de22913d3b88b164682193be5acb9a59, type: 3}
+  SFXOut: {fileID: 8300000, guid: 4a629f03330cabb439200d179bc0afd0, type: 3}
 --- !u!225 &3878065306241429533
 CanvasGroup:
   m_ObjectHideFlags: 0

@@ -11,6 +11,10 @@ public class BuildingData : ScriptableObject
     public float Cost;
     public Building Prefab;
 
+    public Color AccentColor = Color.white;
+
+    public AudioClip[] Placed;
+    public float SFXVolume = 1f;
 
     public Sprite Icon;
 

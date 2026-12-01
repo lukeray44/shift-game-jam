@@ -13,14 +13,16 @@ public class ThreeStarDisplay : MonoBehaviour
 
     bool[] isVisible = new bool[3];
 
+    public AudioClip Star;
     void animateStar(int i, bool visible = true)
     {
 
         if (i >= 3) return;
+
         if (isVisible[i] != visible)
         {
             isVisible[i] = visible;
-            
+            if (visible) Sound.Play(Star, 0.9f + i * 0.1f);
             Stars[i].transform.LeanScale(Vector3.one * (visible ? 1.1f : 1), 0.1f).setEaseOutCubic();
 
             TimeKeeper.AddFuncTimer(0.1f, f =>
@@ -50,7 +52,7 @@ public class ThreeStarDisplay : MonoBehaviour
             Stars[cur].color = Normal;
             Stars[cur].transform.localScale = Vector3.one;
 
-            if (target < money)
+            if (target <= money)
             {
                 showStar(cur);
                 visible++;
@@ -67,7 +69,7 @@ public class ThreeStarDisplay : MonoBehaviour
         {
             float target = Level.GetMoneyTarget(i);
 
-            animateStar(i, target < money);
+            animateStar(i, target <= money);
         }
 
     }

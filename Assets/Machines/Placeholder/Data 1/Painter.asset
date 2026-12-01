@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf0613f95616f1f44835833fee66bf47, type: 3}
+  m_Name: Painter
+  m_EditorClassIdentifier: 
+  DisplayName: Painter
+  Tooltip: Put a face on your men
+  Cost: 100
+  Prefab: {fileID: 7173562932961314860, guid: 95ca6744e98a7804d94afebd8849076b, type: 3}
+  AccentColor: {r: 0.8113208, g: 0.21048418, b: 0.7138347, a: 1}
+  Placed:
+  - {fileID: 8300000, guid: 34ea9bb98a5edf84297dba5c28734a21, type: 3}
+  - {fileID: 8300000, guid: b244067d5b8f0e94eb2694047427aab2, type: 3}
+  - {fileID: 8300000, guid: 44d737bd52a951f4985994bb818c4f53, type: 3}
+  - {fileID: 8300000, guid: 9e8731d06463acf47b862466ccaf48cc, type: 3}
+  SFXVolume: 1
+  Icon: {fileID: 1202984965197363600, guid: 7cc0adddc16abfb4abdf2d39f9807028, type: 3}
+  DragPlace: 0

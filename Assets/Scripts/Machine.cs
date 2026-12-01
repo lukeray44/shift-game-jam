@@ -11,6 +11,8 @@ public abstract class Machine : MonoBehaviour
     public bool IsRoot;
     public bool IsLoopRoot;
     public bool Added;
+
+    public bool InActive;
     public virtual int ExtraOutputs()
     {
         return 0;
@@ -20,6 +22,12 @@ public abstract class Machine : MonoBehaviour
     int childrenCountSimulated;
 
     public bool NoInputs;
+    Vector3 size;
+    public void Start()
+    {
+        if (sr != null)
+            size = sr.transform.localScale;
+    }
 
     public SpriteRenderer sr;
     [OnInspectorInit]
@@ -29,15 +37,39 @@ public abstract class Machine : MonoBehaviour
     }
     public Sprite Normal, Active;
 
-    protected bool ActivatedThisTick;
-
+    public bool ActivatedThisTick => activeTick == SimulationManager.TickIndex; 
+    int activeTick;
+    public AudioClip Activated;
     public void Activate()
     {
-        ActivatedThisTick = true;
+        activeTick = SimulationManager.TickIndex;
+        if (Activated != null)
+        {
+            SimulationManager.main.ActivateSFX(Activated);
+        }
+    }
+
+    public void ActivateAnim(float percentage)
+    {
+
+        if (sr != null && Active != null && Normal != null)
+        {
+            if (ActivatedThisTick)
+            {
+                sr.sprite = Active;
+
+                sr.transform.localScale = Vector3.Lerp(new Vector3(size.x * 0.8f, size.y * 1.5f), size, LeanTween.easeOutExpo(0, 1, percentage));
+            }
+            else
+            {
+                sr.sprite = Normal;
+            }
+        }
     }
 
     public void TryTickRecursive()
     {
+
         childrenCountSimulated++;
         if (childrenCountSimulated >= OutputMachines.Count + ExtraOutputs())
         {
@@ -46,14 +78,14 @@ public abstract class Machine : MonoBehaviour
             {
                 lastTick = SimulationManager.TickIndex;
 
-                ActivatedThisTick = false;
                 Tick();
-                int offset = inputOffset;
+                int offset = 0;
                 // recursively tick from end to start
                 int count = InputMachines.Count;
                 for (int i = 0; i < count; i++)
                 {
                     Machine m = InputMachines[(i + offset) % count];
+
                     m.TryTickRecursive();
                 }
 
@@ -84,8 +116,10 @@ public abstract class Machine : MonoBehaviour
 
     }
 
+
     public virtual void Visualise(Machine previous, bool foundFuture = false)
     {
+
         VisualiseSelf(foundFuture);
         if (previous == null)
         {
@@ -105,6 +139,10 @@ public abstract class Machine : MonoBehaviour
 
         }
     }
+    public virtual void PreviousMachineVisualisedThis(Machine prev)
+    {
+
+    }
     public virtual void VisualiseSelf(bool foundOutput = false)
     {
 
@@ -121,7 +159,7 @@ public abstract class Machine : MonoBehaviour
     }
     public virtual void OnRemoveFromSimulation()
     {
-        
+
     }
 
     public virtual void Initialise()
@@ -143,7 +181,7 @@ public abstract class Machine : MonoBehaviour
     public void UpdateIsRoot()
     {
 
-        if (MainOutput == null)
+        if (MainOutput == null && ExtraOutputs() == 0)
         {
             if (!IsRoot) SimulationManager.main.AddRoot(this);
         }
@@ -247,12 +285,18 @@ public abstract class Machine : MonoBehaviour
 
         SimulationManager.main.CheckForLoop(this);
 
-        if (OutputMachines.Count > 1) OutputMachines = OutputMachines.OrderBy(a => a.SimulationPriority).ToList();
+        if (OutputMachines.Count > 1) OutputMachines = OutputMachines.OrderByDescending(a => a.SimulationPriority).ToList();
+        if (output.InputMachines.Count > 1) output.InputMachines = output.InputMachines.OrderByDescending(a => a.SimulationPriority).ToList();
     }
 
     int overflowPrevention;
     public void RemoveOutput(Machine output, bool suppressInitialise = false)
     {
+        if (!OutputMachines.Contains(output))
+        {
+            output.InputMachines.Remove(this);
+            return;
+        }
         OutputMachines.Remove(output);
         output.InputMachines.Remove(this);
 
@@ -411,6 +455,7 @@ public abstract class Machine : MonoBehaviour
     {
         int ind = GetInventoryIndex(index);
         if (i != null) i.transform.parent = transform;
+        else IsStuck[ind] = false;
         Inventory[ind] = i;
 
     }
@@ -439,8 +484,12 @@ public abstract class Machine : MonoBehaviour
     }
     public void DestroyItemInInventory(int i)
     {
-        Destroy(GetItemInInventory(i).gameObject);
-        RemoveItemInInventory(i);
+        if (!IsEmptyInInventory(i))
+        {
+            Destroy(GetItemInInventory(i).gameObject);
+            RemoveItemInInventory(i);
+        }
+
     }
     public virtual bool CanRecieveInDirection(Vector3 direction)
     {

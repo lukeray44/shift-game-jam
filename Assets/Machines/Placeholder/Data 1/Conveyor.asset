@@ -13,8 +13,17 @@ MonoBehaviour:
   m_Name: Conveyor
   m_EditorClassIdentifier: 
   DisplayName: Belt
-  Tooltip: Shift items along the ground
+  Tooltip: Shift men along the ground
   Cost: 10
   Prefab: {fileID: 7881230249015929812, guid: 601854f0715d0a049add377c4fa3b26b, type: 3}
+  AccentColor: {r: 0.98823535, g: 0.9294118, b: 0.14901961, a: 1}
+  Placed:
+  - {fileID: 8300000, guid: 3fc443329b20645488866099b843a5d6, type: 3}
+  - {fileID: 8300000, guid: 1169e5a2d0205f348b382d119e2a8db1, type: 3}
+  - {fileID: 8300000, guid: 46f2b20a4a7351d4eaf763ae10e9baf3, type: 3}
+  - {fileID: 8300000, guid: 24199d8c68afb804f96ecb55d2ffb536, type: 3}
+  - {fileID: 8300000, guid: ad9481debfbdeaf46ada5715756ea0ea, type: 3}
+  - {fileID: 8300000, guid: 7e5b04143bcc77c468b2cffb027eb01b, type: 3}
+  SFXVolume: 1
   Icon: {fileID: 1161201145128540330, guid: 7cc0adddc16abfb4abdf2d39f9807028, type: 3}
   DragPlace: 1

@@ -3,22 +3,35 @@ using UnityEngine;
 public class Bouncer : Building
 {
     public float BounceFactor = 10;
+
+    Vector3 bounce(Vector3 velocity)
+    {
+        
+        Vector3 normal = new Vector3(-Direction.y, Direction.x);
+        float inDirection = -Vector3.Dot(velocity, normal);
+        inDirection = Mathf.Max(inDirection, 7);
+        velocity *= 0.6f;
+        velocity += normal * (inDirection * 1.2f + 5);
+
+        return velocity;
+    }
     public override Machine GetPhysicsOutput(Vector3 endPos, Vector3 velocity)
     {
-        velocity *= 0.6f;
-        velocity += new Vector3(-Direction.y, Direction.x) * BounceFactor;
+        velocity = bounce(velocity);
 
-        return SimulationManager.CreatePhysics(MainSimulator, transform.position, velocity);
+        PhysicsMachine m = SimulationManager.CreatePhysics(MainSimulator, endPos, velocity);
+        MainSimulator.OutputMachines.Add(m);
+        MainSimulator.UpdateIsRoot();
+        m.InputMachines.Add(MainSimulator);
+        m.OnRecieveItem += MainSimulator.Activate;
+ 
+        return m;
     }
 
     public override void VisualisePhysics(Vector3 endPos, Vector3 velocity, Vector3 dir)
     {
-        velocity *= 0.6f;
-        velocity += new Vector3(-Direction.y, Direction.x) * BounceFactor;
-
-
-        Debug.Log(velocity);
-        Visualiser.VisualisePhysics(this, transform.position, velocity);
+        velocity = bounce(velocity);
+        Visualiser.VisualisePhysics(this, endPos, velocity);
     }
 
     public override bool CanPlaceHere(Vector2Int pos)
@@ -30,8 +43,8 @@ public class Bouncer : Building
         if (!BuildingManager.main.IsSolidTile(pos + perp)) return false;
         if (!BuildingManager.main.IsSolidTile(pos + dir + perp)) return false;
         
-        if (BuildingManager.main.IsSolidTile(pos)) return false;
-        if (BuildingManager.main.IsSolidTile(pos + dir)) return false;
+        if (BuildingManager.main.IsAnyTile(pos)) return false;
+        if (BuildingManager.main.IsAnyTile(pos + dir)) return false;
 
 
         return base.CanPlaceHere(pos);

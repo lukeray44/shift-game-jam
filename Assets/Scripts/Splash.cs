@@ -13,22 +13,29 @@ public class Splash : MonoBehaviour
     public AnimationCurve Ease;
     void Start()
     {
+         foreach (var t in Text) t.gameObject.SetActive(false);
+        UIManager.AddInstance();
         Coroutines.RunCoroutine(Seq());
         LeanTween.reset();
     }
 
     IEnumerator<float> Seq()
     {
+        yield return -1;
+        yield return -1;
+        yield return -1;
+
         GetComponent<VerticalLayoutGroup>().enabled = false;
-        foreach (var t in Text) t.gameObject.SetActive(false);
+       
         yield return Coroutines.WaitForSeconds(0.3f);
         int ind = 0;
         foreach (var t in Text)
         {
-            yield return Coroutines.WaitForSeconds(0.5f);
-
-            t.gameObject.SetActive(true);
+            yield return Coroutines.WaitForSeconds(0.36f);
             Sound.Play(SFX[ind]);
+            yield return Coroutines.WaitForSeconds(0.14f);
+            t.gameObject.SetActive(true);
+            
             ind++;
         }
         

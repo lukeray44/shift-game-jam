@@ -92,9 +92,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a69418b76de7594283c2b402a6de290, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Quit: {fileID: 0}
+  WorkWhenPaused: 0
   Active: 1
+  ShowCursor: 0
+  SFXIn: {fileID: 8300000, guid: 329d97ad3ac18dc40b8c090eba276d53, type: 3}
+  SFXOut: {fileID: 8300000, guid: 7b59eb4155733374ab4f8759b6a80670, type: 3}
   Children: []
+  Quit: {fileID: 0}
   cursor: {fileID: 8865692817112371251}
   alpha: {fileID: 1964211675774364964}
 --- !u!225 &1964211675774364964

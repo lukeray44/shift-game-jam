@@ -24,9 +24,10 @@ public class LevelSuccess : MonoBehaviour
 
     public CanvasGroup NewBest;
 
+    public AudioClip Success, Failure, Tick;
     public Coroutine Show(bool success, bool best)
     {
-        return Coroutines.RunCoroutine(Sequence(success, best));
+        return Coroutines.RunCoroutine(Sequence(success, best).CancelWith(gameObject));
     }
     public IEnumerator<float> Sequence(bool success, bool best)
     {
@@ -36,6 +37,14 @@ public class LevelSuccess : MonoBehaviour
 
         SuccessScreen.gameObject.SetActive(true);
 
+        Sound.sound.enabled = false;
+        TimeKeeper.AddFuncTimer(0.2f, f => {
+            Sound.sound.main.volume = f;
+
+            if (Sound.sound.mainOverlayer != null) Sound.sound.mainOverlayer.volume = f;
+        }, 1, 0);
+
+        Sound.Play(success ? Success : Failure);
         gameObject.SetActive(true);
         alpha.alpha = 0.5f;
         alpha.LeanAlpha(1, 0.1f).setEaseOutCubic();
@@ -46,10 +55,18 @@ public class LevelSuccess : MonoBehaviour
         transform.LeanScale(transform.localScale / 1.1f, 0.1f).setEaseOutCubic();
 
         Panel.color = success ? successColor : failureColor;
-        
+
         yield return Coroutines.WaitForSeconds(0.1f);
 
         yield return Coroutines.WaitForSeconds(2f);
+
+
+        TimeKeeper.AddFuncTimer(0.5f, f =>
+        {
+            Sound.sound.main.volume = f;
+
+            if (Sound.sound.mainOverlayer != null) Sound.sound.mainOverlayer.volume = f;
+        }, 0, 1);
 
         void changeScreen(CanvasGroup to)
         {
@@ -78,7 +95,7 @@ public class LevelSuccess : MonoBehaviour
 
         if (success)
         {
-            
+
 
             float moneySaved = LevelManager.main.Money;
 
@@ -94,9 +111,18 @@ public class LevelSuccess : MonoBehaviour
                 MoneyCounter.text = "You saved: $" + money.ToString();
             }
 
+            float increment = 5;
+            float cur = 0;
             yield return TimeKeeperReal.MECCustomTween(3, t =>
             {
-               setText(LeanTween.easeOutCubic(0, 1, t)); 
+                float val = Mathf.FloorToInt(LeanTween.easeOutQuad(0, 1, t) * moneySaved / increment);
+               
+                if (val != cur || t == 1)
+                {
+                    Sound.Play(Tick);
+                    cur = val;
+                }
+                setText(LeanTween.easeOutCubic(0, 1, t));
             });
 
             if (best)
@@ -115,7 +141,17 @@ public class LevelSuccess : MonoBehaviour
         }
 
         yield return Coroutines.WaitForSeconds(2f);
+        Sound.sound.enabled = true;
 
         Buttons.Show();
+
+        // yield return Coroutines.WaitForSeconds(2f);
+
+        // if (gameObject != null)
+        // {
+        //     alpha.LeanAlpha(0, 0.2f).setEaseInCubic();
+        //     alpha.transform.LeanMove(alpha.transform.position + Vector3.up * 2, 0.2f).setEaseInCubic();
+        //     alpha.transform.LeanScale(alpha.transform.localScale * 0.8f, 0.2f).setEaseInCubic();
+        // }
     }
 }

@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 public class LevelPanel : MonoBehaviour
@@ -12,9 +13,14 @@ public class LevelPanel : MonoBehaviour
 
     public ThreeStarDisplay Stars;
 
+    public Transform ItemPreview;
+
+    Item Current;
+
     public void LoadLevel(int index = -1)
     {
-        Debug.Log("Showing info: " + index);
+        if (Current != null) Destroy(Current.gameObject);
+
         if (index == -1)
         {
             Title.text = "Select a Level";
@@ -23,9 +29,11 @@ public class LevelPanel : MonoBehaviour
             Play.gameObject.SetActive(false);
             LevelPreview.gameObject.SetActive(false);
             Stars.gameObject.SetActive(false);
+            ItemPreview.gameObject.SetActive(false);
         }
         else
         {
+            ItemPreview.gameObject.SetActive(true);
             LevelData data = LevelMeta.main.Levels.Levels[index];
             LevelSaveData save = LevelMeta.main.Data.Data[index];
 
@@ -34,7 +42,23 @@ public class LevelPanel : MonoBehaviour
             LevelPreview.gameObject.SetActive(true);
             LevelPreview.texture = data.LevelScreenshot;
 
-            
+
+
+            Current = ItemManager.main.Create(ItemManager.main.GetStateStructure(data.Target), null, true);
+            Current.transform.parent = ItemPreview;
+            Current.GetComponent<SortingGroup>().sortingOrder = 100;
+            Current.GetComponent<SortingGroup>().sortingLayerID = SortingLayer.NameToID("UI");
+            Current.transform.position = ItemPreview.transform.position;
+
+
+            foreach (var e in Current.Elements)
+            {
+                e.enabled = false;
+            }
+
+            float max = 2.5f;
+            float scalar = max / Mathf.Max(Current.state.size.x, Current.state.size.y, 2);
+            Current.transform.localScale *= scalar;
 
             if (save != null && save.Beaten)
             {

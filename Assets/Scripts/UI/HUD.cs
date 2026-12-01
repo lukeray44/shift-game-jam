@@ -13,6 +13,38 @@ public class HUD : MonoBehaviour
 
     public Transform TargetRoot;
 
+    public CanvasGroup QuotaAlpha, MoneyAlpha;
+
+    void Hide(CanvasGroup c)
+    {
+        c.alpha = 0;
+    }
+
+    void Show(CanvasGroup c)
+    {
+        c.alpha = 0.5f;
+        c.LeanAlpha(1, 0.2f).setEaseOutCubic();
+
+        c.transform.localScale *= 0.8f;
+        c.transform.LeanScale(c.transform.localScale / 0.8f, 0.2f).setEaseOutCubic();
+    }
+
+    public void ShowQuota()
+    {
+        Show(QuotaAlpha);
+    }
+
+    public void ShowMoney()
+    {
+        Show(MoneyAlpha);
+    }
+
+    public void HideMoneyAndQuota()
+    {
+        Hide(MoneyAlpha);
+        Hide(QuotaAlpha);
+    }
+    
     void Start()
     {
         LevelName.text = LevelMeta.main.LevelTitle;
@@ -24,7 +56,7 @@ public class HUD : MonoBehaviour
 
         Stars.Init(LevelMeta.main.CurData, LevelMeta.main.CurData.Money);
 
-        Item display = ItemManager.main.Create(Level.target, TargetRoot, true);
+        Item display = ItemManager.main.Create(ItemManager.main.GetStateStructure(LevelMeta.main.CurData.Target), TargetRoot, true);
 
         float maxHeight = 2.4f;
         float scalar = maxHeight / display.state.size.y;
@@ -72,7 +104,7 @@ public class HUD : MonoBehaviour
             Money.transform.localScale *= 1.2f;
             Money.transform.LeanScale(Vector3.right * -1 + Vector3.up, 0.1f).setEaseOutCubic();
 
-            Stars.AnimateCompletion(lastMoney);
+            Stars.AnimateCompletion(Level.Money);
         }
         lastMoney = Level.Money;
         if (BuildingControls.CurrentlyPlacing != null)

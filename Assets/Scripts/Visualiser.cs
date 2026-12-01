@@ -52,7 +52,7 @@ public class Visualiser : MonoBehaviour
             penultimate = positions[i];
             if (Vector3.Distance(end, penultimate) > 0.2f) break;
         }
-
+        a.SetColor(main.Accent);
         DrawSpritePointer(penultimate, end);
         return a;
     }
@@ -63,6 +63,7 @@ public class Visualiser : MonoBehaviour
         sr.sprite = s;
         sr.transform.localEulerAngles = new Vector3();
         sr.transform.position = position;
+        sr.color = main.Accent;
         return sr;
     }
     public static SpriteRenderer DrawSprite(Vector3 position, Icon icon)
@@ -151,7 +152,7 @@ public class Visualiser : MonoBehaviour
             visible = 0;
         }
     }
-
+    public Color Accent;
     public static void VisualisePhysics(Building source, Vector3 pos, Vector3 velocity, Building LookFor = null)
     {
         itemSimulation sim = new itemSimulation(pos, velocity);

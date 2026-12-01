@@ -47,15 +47,17 @@ public class Coroutines : AdditiveSingleton<Coroutines>
     {
         if (!UpdateCoroutines[index]) return;
         Coroutine c = pool[index];
-        
+
         if (!c.Finished)
         {
-            if (WaitingUntil[index] > Time.unscaledTime )
+
+            if (WaitingUntil[index] > Time.unscaledTime)
             {
                 return;
             }
             if (pool.ContainsKey(WaitingFor[index]))
             {
+                
                 return;
             }
 
@@ -81,13 +83,21 @@ public class Coroutines : AdditiveSingleton<Coroutines>
     public Coroutine AddCoroutine(IEnumerator<float> coroutine)
     {
         Coroutine c = new Coroutine();
+
         lastID += 1;
         lastID = (int)Mathf.Repeat(lastID - 1, 63) + 1;
+
+        while (UpdateCoroutines[lastID])
+        {
+            lastID += 1;
+            lastID = (int)Mathf.Repeat(lastID - 1, 63) + 1;
+        }
+
 
         c.id = lastID;
         c.Routine = coroutine;
 
-       
+
         UpdateCoroutines[lastID] = true;
         WaitingUntil[lastID] = Time.unscaledTime;
         WaitingFor[lastID] = -1;
@@ -100,7 +110,7 @@ public class Coroutines : AdditiveSingleton<Coroutines>
         }
         current = cu;
 
-   
+
         return c;
     }
 
@@ -121,7 +131,7 @@ public class Coroutines : AdditiveSingleton<Coroutines>
 
     public static Coroutine RunCoroutine(IEnumerator<float> coroutine)
     {
-       return main.AddCoroutine(coroutine);
+        return main.AddCoroutine(coroutine);
     }
 
     public static float WaitFor(Coroutine c)
@@ -165,7 +175,7 @@ public static class CoroutineEXT
     public static IEnumerator<float> PauseIf(this IEnumerator<float> coroutine, System.Func<bool> condition)
     {
 
-        while ( coroutine.MoveNext())
+        while (coroutine.MoveNext())
         {
             yield return 0;
             if (condition()) yield return Coroutines.WaitUntil(() => !condition());
@@ -201,6 +211,6 @@ public class Coroutine
             Finished = true;
             End?.Invoke();
         }
-       
+
     }
 }

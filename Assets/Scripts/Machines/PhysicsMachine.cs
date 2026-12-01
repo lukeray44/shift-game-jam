@@ -8,6 +8,7 @@ public class PhysicsMachine : Machine
     public Machine Excess;
 
     itemSimulation simulation;
+    public Action OnRecieveItem;
 
     protected override void OnInitialiseOutputs()
     {
@@ -17,6 +18,7 @@ public class PhysicsMachine : Machine
     {
 
     }
+
 
     public override int ExtraOutputs()
     {
@@ -39,9 +41,13 @@ public class PhysicsMachine : Machine
     {
         if (TryIncrementItems())
         {
-            if (MainOutput == null || !TransferItem(0, MainOutput, simulation.GetOutputDir()))
+            if (MainOutput != null && !TransferItem(0, MainOutput, simulation.GetOutputDir()))
             {
                 TransferItem(0, Excess, Vector3.zero);
+            }
+            else
+            {
+                DestroyItemInInventory(0);
             }
         }
 
@@ -54,9 +60,10 @@ public class PhysicsMachine : Machine
 
     public override bool RecieveItem(Item i, Vector3 direction)
     {
+        OnRecieveItem?.Invoke();
         return TrySetItemInInventory(0, i);
     }
-
+    
     public override void OnRemoveFromSimulation()
     {
         base.OnRemoveFromSimulation();
@@ -83,12 +90,13 @@ public class PhysicsMachine : Machine
 
         simulation.TryFindBuilding(cause, null, (b, m) =>
         {
-            AddOutput(m);
-            Excess.transform.position = simulation.GetPositionByPercentage(1);
+            Machine m2 = b.GetPhysicsOutput(simulation.Position(), simulation.lastVelocity);
+            AddOutput(m2);
+
         });
 
         int itemCount = Mathf.CeilToInt(simulation.maxTime);
-
+        Excess.transform.position = simulation.GetPositionByPercentage(1);
         InitialiseInventory(itemCount);
     }
 
@@ -114,6 +122,7 @@ public class PhysicsMachine : Machine
             p.TransferInventory(this);
         }
     }
+    
 
     bool buildingOnPath(Building b)
     {
@@ -133,7 +142,7 @@ public class PhysicsMachine : Machine
         AnimateEachItem(percentage, (ind, t, item) =>
         {
             item.transform.position = simulation.GetPositionByPercentage(t);
-
+            if (simulation.IsCollision(t, out int collisionIndex, 0.4f)) item.Bounce(collisionIndex, true);
             if (easeDestroy && ind == InventoryLength - 1)
             {
                 item.transform.localScale = Vector3.one * Mathf.Lerp(1, 0, percentage * percentage);
@@ -148,10 +157,10 @@ public class PhysicsMachine : Machine
     {
         if (MainInput != null && previous != MainInput) MainInput.Visualise(this);
 
-        simulation.Visualise();
+        if (MainInput != null) simulation.Visualise();
     }
 
-    public override void VisualiseIfOutput(Building b)
+    public void VisualiseIfOutputAsChild(Building b)
     {
         if (buildingOnPath(b))
         {
@@ -168,6 +177,8 @@ class itemSimulation
     public List<Vector2Int> tileSpaces = new List<Vector2Int>();
 
     public List<Vector3> positions = new List<Vector3>();
+
+    public HashSet<int> Collisions = new HashSet<int>();
 
     public const float timeStep = 0.1f;
     public const float gravity = 9f;
@@ -194,10 +205,10 @@ class itemSimulation
         return outputDir;
 
     }
-    public Vector3 Position() => currentPosition;
+    public Vector3 Position() => currentPosition; 
     public void ShiftEnd(Vector3 pos, int shiftMax = -1)
     {
-
+        currentPosition = pos;
         Vector3 addVelocity = GetOutputDir().y < 0 ? Vector3.up * 5 * timeStep : Vector3.zero;
 
         if (shiftMax == -1) shiftMax = positions.Count - 2;
@@ -208,6 +219,8 @@ class itemSimulation
         float lastYDelta = -1000;
         for (min = shiftMax; min >= 2; min--)
         {
+            if (Collisions.Contains(min)) break;
+            
             Vector3 cur = positions[min];
             Vector3 delta = last - cur;
 
@@ -247,6 +260,27 @@ class itemSimulation
             positions[i] = positions[i] + add * (1 - completion) + addVelocity * adjustedScalar;
         }
     }
+    
+    public bool IsCollision(float t, out int collisionIndex, float duration = 0.5f)
+    {
+        int ind = timeToIndex(t * (positions.Count - 1) * timeStep) + 1;
+        int back = timeToIndex(duration);
+
+        for (int i = 0; i < back; i++)
+        {
+            int x = ind - i;
+            if (x >= 0)
+            {
+                if (Collisions.Contains(x))
+                {
+                    collisionIndex = x;
+                    return true;
+                }
+            }
+        }
+        collisionIndex = 0;
+        return false;
+    }
     public Vector3 GetPosition(float time)
     {
 
@@ -259,7 +293,9 @@ class itemSimulation
         Vector3 p1 = positions[ind];
         Vector3 p2 = positions[ind + 1];
 
-        return Vector3.Lerp(p1, p2, (time % timeStep) / timeStep);
+        Vector3 r = Vector3.Lerp(p1, p2, (time % timeStep) / timeStep);
+
+        return r;
     }
     public Vector3 GetPositionByPercentage(float t)
     {
@@ -289,6 +325,7 @@ class itemSimulation
         bool isConveyor = cause.MainSimulator.GetType() == typeof(Conveyor);
         NewTile += tile =>
         {
+
             bool tryGetBuilding(out Building b)
             {
                 if (LookFor != null && LookFor.ContainsTile(tile))
@@ -304,13 +341,14 @@ class itemSimulation
 
                 if (b != null && b != cause)
                 {
-                    Machine m = b.GetPhysicsOutput(Position(), lastVelocity);
+                    Machine m = b.MainSimulator;
 
+                    // conveyor gap chaining patch
                     if (m is Conveyor && isConveyor)
                     {
                         int offset = b.GridPos.x - cause.GridPos.x;
 
-                        if (offset == 2 || offset == -2)
+                        if ((offset == 2 || offset == -2) && (b.GridPos.y == cause.GridPos.y))
                         {
                             ShiftEnd(currentPosition + Vector3.left * Mathf.Sign(currentPosition.y - positions[0].x) * 0.2f);
                             Break();
@@ -328,7 +366,14 @@ class itemSimulation
                         bool p1Valid = b.MainSimulator.CanRecieveFromPosition(v1, Position());
                         bool p2Valid = b.MainSimulator.CanRecieveFromPosition(v2, Position());
 
-                        if (p1Valid && (Vector3.Distance(p1, currentPosition) < Vector3.Distance(p2, currentPosition) || !p2Valid))
+                        float dist(Vector3 _a1, Vector3 _a2, Vector3 _v)
+                        {
+                            Vector3 offset = _a2 - _a1;
+                            if (_v.y != 0 && currentVelocity.x == 0) offset.x *= 10;
+                            return offset.magnitude;
+                        }
+
+                        if (p1Valid && (dist(p1, currentPosition, v1) < dist(p2, currentPosition, v2) || !p2Valid))
                         {
                             outputDir = v1;
                             return p1;
@@ -341,8 +386,16 @@ class itemSimulation
                     }
 
                     Vector3? endPos = closest(Vector3.down, Vector3.right * Mathf.Sign(currentVelocity.x));
-                   
-                    if (endPos == null) return;
+
+                    if (currentVelocity.x == 0 && outputDir == Vector3.down)
+                    {
+                        endPos = closest(Vector3.down, Vector3.left);
+                    }
+
+                    if (endPos == null)
+                    {
+                        return;
+                    }
 
                     ShiftEnd(endPos.Value);
                     Break();
@@ -382,6 +435,7 @@ class itemSimulation
     Vector3 lastProjection;
     bool dontGravity;
     Vector3 lastAdded;
+    
     public void SimulateStep(BuildingManager build)
     {
         if (!dontGravity)
@@ -411,6 +465,15 @@ class itemSimulation
 
             if (build.RaycastTiles(currentPosition, toMove + radiusOffset, currentCell, cell, out Vector3 collisionPoint, out Vector3 normal))
             {
+                if (currentVelocity.magnitude > 6f)
+                {
+                    Collisions.Add(positions.Count);
+                   
+                }
+                Vector2Int collisionCell = build.WorldToLocal(collisionPoint);
+
+                cell = collisionCell;
+
                 collisions++;
 
 
@@ -432,6 +495,7 @@ class itemSimulation
                 if (Vector3.Distance(lastAdded, currentPosition) < 0.1f && currentVelocity.magnitude > 0.1f)
                 {
                     lastAdded = Vector3.negativeInfinity;
+
                     return;
                 }
 
@@ -439,10 +503,7 @@ class itemSimulation
 
 
             }
-            else
-            {
-                tileSpaces.Add(cell);
-            }
+
             currentCell = cell;
 
         }
@@ -470,10 +531,22 @@ class itemSimulation
 
         lastAdded = currentPosition;
         positions.Add(currentPosition);
-        if (newTile) NewTile?.Invoke(cell); ;
+        if (newTile)
+        {
+            tileSpaces.Add(cell);
+            NewTile?.Invoke(cell); ;
+
+            Vector2Int shifted = build.WorldToLocal(currentPosition + Vector3.left * 0.05f);
+
+            if (shifted != cell)
+            {
+                tileSpaces.Add(shifted);
+                NewTile?.Invoke(shifted);
+            }
+        }
 
     }
-
+    
     public void Gizmo()
     {
         for (int i = 0; i < positions.Count - 1; i++)
@@ -493,6 +566,8 @@ class itemSimulation
     public void Visualise()
     {
         Visualiser.DrawLine(positions.ToArray());
+
+
     }
 }
 

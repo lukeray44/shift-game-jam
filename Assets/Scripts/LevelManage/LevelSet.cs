@@ -34,7 +34,7 @@ public async void TakePhotos()
 
     for (int i = 0; i < Levels.Length; i++)
     {
-        string scenePath = $"Assets/Scenes/Level {i}.unity";
+        string scenePath = $"Assets/Scenes/{Levels[i].SceneName}.unity";
 
         if (!File.Exists(scenePath))
         {
@@ -53,6 +53,7 @@ public async void TakePhotos()
         string fullPath = Path.Combine(folder, filename);
 
         ScreenCapture.CaptureScreenshot(fullPath);
+        Debug.Log(fullPath);
 
         await Task.Delay(500);
 

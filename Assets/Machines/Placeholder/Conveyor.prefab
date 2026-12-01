@@ -26,8 +26,8 @@ Transform:
   m_GameObject: {fileID: 243095252298671116}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.002, y: -0.35, z: -0.028350584}
-  m_LocalScale: {x: 0.46967, y: 0.46967, z: 0.46967}
+  m_LocalPosition: {x: -0.002, y: -0.347, z: -0.028350584}
+  m_LocalScale: {x: 0.87626, y: 0.87626, z: 0.87626}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5243064410823340709}
@@ -137,16 +137,20 @@ MonoBehaviour:
   IsRoot: 0
   IsLoopRoot: 0
   Added: 0
+  InActive: 0
   SimulationPriority: 1
   NoInputs: 0
   sr: {fileID: 2837727627078507033}
   Normal: {fileID: 0}
   Active: {fileID: 0}
+  ActivatedThisTick: 0
   InputMachines: []
   OutputMachines: []
   Inventory: []
   ItemCount: 0
   Debug_StartWith: []
+  Margin: 0
+  Length: 1
 --- !u!114 &7881230249015929812
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -160,7 +164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Data: {fileID: 0}
-  GridPos: {x: -8, y: -2}
+  GridPos: {x: -15, y: 4}
   GridSize: {x: 1, y: 1}
   AutoAdd: 0
   Direction: {x: 1, y: 0}

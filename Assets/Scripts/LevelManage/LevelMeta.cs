@@ -20,12 +20,15 @@ public class LevelMeta : Singleton<LevelMeta>
     void Awake()
     {
         Sound.set(Music, SFX);
+        
         base.Awake();
+
+        if (this == main) Load();
     }
     protected override void onInitialise()
     {
         base.onInitialise();
-        Load();
+
 
         DontDestroyOnLoad(gameObject);
     }
@@ -36,7 +39,7 @@ public class LevelMeta : Singleton<LevelMeta>
 
         async void loadLevel()
         {
-            await SceneManager.LoadSceneAsync($"Level " + level.ToString());
+            await SceneManager.LoadSceneAsync(Levels.Levels[level].SceneName);
             isAnimating = false;
         }
 
@@ -56,6 +59,14 @@ public class LevelMeta : Singleton<LevelMeta>
     public void LoadScene(string scene)
     {
         if (isAnimating) return;
+
+        if (Data.CheckGameFreshlyBeaten())
+        {
+            Save();
+            LoadScene("Victory");
+            return;
+        }
+
         isAnimating = true;
         CutoutTransition.main.FadeOut(0.3f).OnTimerEnd += () =>
         {
@@ -94,7 +105,15 @@ public class LevelMeta : Singleton<LevelMeta>
         LevelSaveData s = Data.Data[Cur];
 
         s.BestMoney = Mathf.Max(s.BestMoney, money);
-        s.Beaten = true;
+        if (money > 0) s.Beaten = true;
+        Save();
+    }
+
+    public void FinishTutorial()
+    {
+        LevelSaveData s = Data.Data[Cur];
+
+        s.SeenTutorial = true;
         Save();
     }
 
@@ -103,11 +122,35 @@ public class LevelMeta : Singleton<LevelMeta>
         Data = new SaveData(Levels.Levels.Length);
         Save();
     }
+
+    public bool HasBeatenThisLevel => Data.Data[Cur].Beaten;
+    public bool HasSeenTutorial => Data.Data[Cur].SeenTutorial;
 }
 
 [System.Serializable]
 public class SaveData
 {
+    public bool GameBeaten;
+    public bool CheckGameFreshlyBeaten()
+    {
+        if (!GameBeaten && IsGameBeaten)
+        {
+            GameBeaten = true;
+            return true;
+        }
+        return false;
+    }
+    public bool IsGameBeaten
+    {
+        get
+        {
+            foreach (var l in Data)
+            {
+                if (!l.Beaten) return false;
+            }
+            return true;
+        }
+    }
     public LevelSaveData[] Data;
 
     public SaveData(int count)
@@ -134,6 +177,7 @@ public class SaveData
 public class LevelSaveData
 {
     public bool Beaten;
+    public bool SeenTutorial;
     public float BestMoney = 0;
 }
 

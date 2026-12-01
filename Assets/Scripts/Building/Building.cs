@@ -46,7 +46,7 @@ public class Building : MonoBehaviour
 
     public virtual bool CanPlaceHere(Vector2Int pos)
     {
-        return BuildingManager.main.FindOverlappingBuilding(this) == null;
+        return BuildingManager.main.FindOverlappingBuilding(this, pos) == null;
 
     }
 
@@ -91,7 +91,7 @@ public class Building : MonoBehaviour
         }
         return false;
     }
-
+    
     public virtual Machine GetPhysicsOutput(Vector3 endPos, Vector3 velocity)
     {
         return MainSimulator;
@@ -101,4 +101,5 @@ public class Building : MonoBehaviour
     {
         MainSimulator.VisualiseSelf();
     }
+
 }

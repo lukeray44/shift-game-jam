@@ -14,7 +14,6 @@ public class stacker : Conveyor
 
     public override bool RecieveItem(Item i, Vector3 direction)
     {
-
         if (direction == Vector3.down) return TrySetItemInInventory(1, i);
         return base.RecieveItem(i, direction);
     }
@@ -30,13 +29,13 @@ public class stacker : Conveyor
         if (input1 != null && input2 != null)
         {
             Activate();
-            
+
             RemoveItemInInventory(0);
             RemoveItemInInventory(1);
+            input1.SaveChildrenLocalPositions();
+            input2.SaveChildrenLocalPositions();
 
             Item combined = ItemManager.main.Merge(input1, input2, Vector2Int.up);
-            combined.PositionChildren();
-            combined.SaveChildrenLocalPositions();
             TrySetItemInInventory(2, combined);
         }
         else
@@ -54,21 +53,24 @@ public class stacker : Conveyor
 
     public override void Animate(float percentage)
     {
-        Vector3 inputPos = GetItemTarget(Vector3.right * Building.DirectionX);
+
         Vector3 outputPos = GetItemTarget(Vector3.left * Building.DirectionX);
+        Vector3 inputPos = GetItemTarget(Vector3.right * Building.DirectionX);
 
         AnimateEachItem(percentage, (i, t, item) =>
         {
-            if (i == 0 || i == 2)
+            if (i == 0)
             {
-                float completion = (percentage + (i == 2 ? 1 : 0)) * 0.5f;
-                item.transform.position = Vector3.Lerp(inputPos, outputPos, completion);
+                item.transform.position = Vector3.Lerp(item.PreviousPosition, Vector3.Lerp(inputPos, outputPos, 0.5f), percentage);
 
-                if (i == 2)
-                {
-                    item.LerpPosition(percentage);
-                }
-            } else
+
+            }
+            else if (i == 2)
+            {
+                item.transform.position = Vector3.Lerp(item.PreviousPosition, outputPos, percentage);
+                item.LerpPosition(percentage);
+            }
+            else
             {
                 item.transform.position = Vector3.Lerp(targetPos.position, targetPos.position + Vector3.down * 0.5f, t);
             }
@@ -79,7 +81,7 @@ public class stacker : Conveyor
 
     void OnDrawGizmos()
     {
-         Vector3 inputPos = GetItemTarget(Vector3.right * Building.DirectionX);
+        Vector3 inputPos = GetItemTarget(Vector3.right * Building.DirectionX);
         Vector3 outputPos = GetItemTarget(Vector3.left * Building.DirectionX);
 
         Gizmos.color = Color.blue;

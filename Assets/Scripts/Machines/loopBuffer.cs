@@ -9,7 +9,7 @@ public class loopBuffer : Machine
 
     protected override void Tick()
     {
-        if (MainOutput != null) TransferItem(0, MainOutput, (Vector2)MainOutput.Building.Direction);
+        if (MainOutput != null) TransferItem(0, MainOutput, MainOutput.Building != null ? (Vector2)MainOutput.Building.Direction : Vector2.down);
     }
 
     protected override void OnInitialiseOutputs()

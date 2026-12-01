@@ -13,9 +13,15 @@ MonoBehaviour:
   m_Name: Items
   m_EditorClassIdentifier: 
   Types:
-  - sprite: {fileID: 6594837431029668849, guid: 5ff34588c9659b746874f8829ae28c65, type: 3}
+  - ID: 0
+    sprite: {fileID: 21300000, guid: 744f7edecc207334781e4753f972a1ed, type: 3}
+    face: {fileID: 21300000, guid: 04603ee97e7c2ca4cb6e1c5123ecff67, type: 3}
     symmetry: 1
-  - sprite: {fileID: 2479666566845430899, guid: 5ff34588c9659b746874f8829ae28c65, type: 3}
+  - ID: 1
+    sprite: {fileID: 21300000, guid: 955edab8026a7e44d9cccbb8df9b0035, type: 3}
+    face: {fileID: 21300000, guid: 166c9be9362c44141b6757466875911a, type: 3}
     symmetry: 1
-  - sprite: {fileID: -9073689559078614798, guid: 98dcd80144f26514b9191875aee0c39f, type: 3}
+  - ID: 2
+    sprite: {fileID: 21300000, guid: 0155343636c3ca94ca095bbdd387a81b, type: 3}
+    face: {fileID: 21300000, guid: 6442d4ee7c928dd49905d3d6f02abd03, type: 3}
     symmetry: 4
